@@ -98,7 +98,9 @@ arm64-apple-xros-simulator arm64-apple-xros26.0-simulator xrsimulator
 TRIPLES
     ;;
   linux) compile_triple x86_64-unknown-linux-gnu x86_64-unknown-linux-gnu clang -fPIC "${common[@]}" ;;
-  windows) compile_triple x86_64-unknown-windows-msvc x86_64-unknown-windows-msvc clang -fms-runtime-lib=dll -D_CRT_SECURE_NO_WARNINGS "${common[@]}" ;;
+  # The runner's MSVC STL may demand a newer Clang than the Swift toolchain's (STL1000); the C++ code built here does not
+  # need the newest compiler, so the version check is relaxed.
+  windows) compile_triple x86_64-unknown-windows-msvc x86_64-unknown-windows-msvc clang -fms-runtime-lib=dll -D_CRT_SECURE_NO_WARNINGS -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH "${common[@]}" ;;
 esac
 rm -rf "$out/.obj"
 echo "compiled $out (${#files[@]} sources)"
