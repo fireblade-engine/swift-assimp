@@ -1,0 +1,4 @@
+module CAssimp [system] {
+    header "CAssimp.h"
+    export *
+}
