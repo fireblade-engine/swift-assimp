@@ -85,17 +85,10 @@ common=(-O3 -w ${DEFINES[@]+"${DEFINES[@]}"} "${include_flags[@]}")
 
 case "$family" in
   apple)
-    while read -r triple target sdk; do
+    # Triples, clang targets, SDKs and floors come from shared-actions' platforms.json (FRB_SHARED_ACTIONS is set by the build action).
+    while read -r triple target sdk _floor; do
       compile_triple "$triple" "$target" xcrun --sdk "$sdk" clang "${common[@]}"
-    done <<'TRIPLES'
-arm64-apple-macosx arm64-apple-macosx15.0 macosx
-arm64-apple-ios arm64-apple-ios18.0 iphoneos
-arm64-apple-ios-simulator arm64-apple-ios18.0-simulator iphonesimulator
-arm64-apple-tvos arm64-apple-tvos26.0 appletvos
-arm64-apple-tvos-simulator arm64-apple-tvos26.0-simulator appletvsimulator
-arm64-apple-xros arm64-apple-xros26.0 xros
-arm64-apple-xros-simulator arm64-apple-xros26.0-simulator xrsimulator
-TRIPLES
+    done < <(bash "${FRB_SHARED_ACTIONS:?set FRB_SHARED_ACTIONS to a shared-actions checkout}/scripts/platforms.sh" apple-triples)
     ;;
   linux) compile_triple x86_64-unknown-linux-gnu x86_64-unknown-linux-gnu clang -fPIC "${common[@]}" ;;
   # The runner's MSVC STL may demand a newer Clang than the Swift toolchain's (STL1000); the C++ code built here does not

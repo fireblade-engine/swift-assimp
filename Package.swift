@@ -5,6 +5,10 @@ import PackageDescription
 let binaries: [Target] = []
 // END BINARIES
 
+// BEGIN PLATFORMS (written by the shared-actions manifest writer from its platforms.json; empty on main)
+let platforms: [SupportedPlatform] = []
+// END PLATFORMS
+
 // Assimp is C++ and uses zlib: Apple and Linux link the system zlib, Windows' archive carries Assimp's copy.
 let systemLibraries: [LinkerSetting] = [
     .linkedLibrary("z", .when(platforms: [.macOS, .iOS, .tvOS, .visionOS, .linux])),
@@ -14,7 +18,7 @@ let systemLibraries: [LinkerSetting] = [
 
 let package = Package(
     name: "swift-assimp",
-    platforms: [.macOS(.v15), .iOS(.v18), .tvOS(.v26), .visionOS(.v26)],
+    platforms: platforms,
     products: [.library(name: "Assimp", targets: ["Assimp"])],
     targets: binaries + [
         .target(name: "Assimp", dependencies: binaries.map { .target(name: $0.name) }, linkerSettings: systemLibraries),
