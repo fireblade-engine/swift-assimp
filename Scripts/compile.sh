@@ -100,7 +100,10 @@ TRIPLES
   linux) compile_triple x86_64-unknown-linux-gnu x86_64-unknown-linux-gnu clang -fPIC "${common[@]}" ;;
   # The runner's MSVC STL may demand a newer Clang than the Swift toolchain's (STL1000); the C++ code built here does not
   # need the newest compiler, so the version check is relaxed.
-  windows) compile_triple x86_64-unknown-windows-msvc x86_64-unknown-windows-msvc clang -fms-runtime-lib=dll -D_CRT_SECURE_NO_WARNINGS -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH "${common[@]}" ;;
+  # The STL's vectorized algorithms call helpers (__std_rotate, __std_find_not_ch_1, ...) that each MSVC release adds to
+  # msvcprt.lib; code built with the runner's newest STL then fails to link against an older Visual Studio. Turning them
+  # off keeps the archive linkable with any MSVC 2022 or newer.
+  windows) compile_triple x86_64-unknown-windows-msvc x86_64-unknown-windows-msvc clang -fms-runtime-lib=dll -D_CRT_SECURE_NO_WARNINGS -D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH -D_USE_STD_VECTOR_ALGORITHMS=0 "${common[@]}" ;;
 esac
 rm -rf "$out/.obj"
 echo "compiled $out (${#files[@]} sources)"
