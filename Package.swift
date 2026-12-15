@@ -18,7 +18,7 @@ let systemLibraries: [LinkerSetting] = [
 
 let package = Package(
     name: "swift-assimp",
-    platforms: platforms,
+    platforms: platforms.isEmpty ? nil : platforms, // SwiftPM rejects an empty list
     products: [.library(name: "Assimp", targets: ["Assimp"])],
     targets: binaries + [
         .target(name: "Assimp", dependencies: binaries.map { .target(name: $0.name) }, linkerSettings: systemLibraries),
