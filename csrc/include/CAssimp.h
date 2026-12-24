@@ -20,5 +20,10 @@
 #include <assimp/light.h>
 #include <assimp/anim.h>
 #include <assimp/cexport.h>
+#include <assimp/cfileio.h>
+#include <assimp/commonMetaData.h>
+#include <assimp/ColladaMetaData.h>
+#include <assimp/GltfMaterial.h>
+#include <assimp/ObjMaterial.h>
 
 #endif /* CASSIMP_H */
